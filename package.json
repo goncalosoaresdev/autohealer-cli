@@ -1,6 +1,6 @@
 {
   "name": "autohealer",
-  "version": "0.1.15",
+  "version": "0.1.16",
   "description": "Lightweight CLI that turns production issues into pull requests using local agent CLIs.",
   "type": "module",
   "author": "Goncalo Soares",
