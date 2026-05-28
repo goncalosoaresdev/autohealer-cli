@@ -65,6 +65,8 @@ workflows:
       # telegram:
       #   bot_token: ${TELEGRAM_BOT_TOKEN}
       #   chat_id: ${TELEGRAM_CHAT_ID}
+      # teams:
+      #   webhook_url: ${TEAMS_WEBHOOK_URL}
 
   # Discord forum support (requires a bot with MESSAGE_CONTENT intent):
   # support:

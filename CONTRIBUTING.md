@@ -56,6 +56,7 @@ npm run build
 Useful guides:
 
 - [Extending providers and channels](docs/guides/extending-providers.md)
+- [Extending notification channels](docs/guides/extending-notification-channels.md)
 - [Extending agent types](docs/guides/extending-agents.md)
 
 ## Pull Requests

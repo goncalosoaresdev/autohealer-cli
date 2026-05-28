@@ -116,7 +116,9 @@ workflows:
 
 Environment variables load from shell exports, project `.env`, then `~/.autohealer/.env`.
 
-Common variables: `GITHUB_TOKEN`, `BITBUCKET_TOKEN`, `BITBUCKET_USERNAME`, `SENTRY_TOKEN`, `JIRA_EMAIL`, `JIRA_TOKEN`, `DISCORD_BOT_TOKEN`, `DISCORD_WEBHOOK_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+Common variables: `GITHUB_TOKEN`, `BITBUCKET_TOKEN`, `BITBUCKET_USERNAME`, `SENTRY_TOKEN`, `JIRA_EMAIL`, `JIRA_TOKEN`, `DISCORD_BOT_TOKEN`, `DISCORD_WEBHOOK_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TEAMS_WEBHOOK_URL`.
+
+Notification channels: configure one or more under `workflow.notify` — `discord`, `telegram`, and/or `teams` (Incoming Webhook or Workflow URL).
 
 ## Commands
 

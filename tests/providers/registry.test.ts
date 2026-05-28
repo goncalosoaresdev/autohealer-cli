@@ -17,6 +17,7 @@ describe("notification channel registry", () => {
   it("registers all supported notification channels", () => {
     expect(listNotificationChannelDefinitions().map((channel) => channel.id).sort()).toEqual([
       "discord",
+      "teams",
       "telegram",
     ]);
   });

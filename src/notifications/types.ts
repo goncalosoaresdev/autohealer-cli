@@ -5,7 +5,7 @@ export type Notifier = {
   send(message: NotificationMessage): Promise<void>;
 };
 
-export type NotificationChannelId = "discord" | "telegram";
+export type NotificationChannelId = "discord" | "telegram" | "teams";
 
 export type NotificationChannelDefinition<TConfig> = {
   readonly id: NotificationChannelId;

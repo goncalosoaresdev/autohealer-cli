@@ -132,13 +132,18 @@ const telegramNotifySchema = z.object({
   chat_id: z.string().min(1),
 });
 
+const teamsNotifySchema = z.object({
+  webhook_url: z.string().min(1),
+});
+
 const notifySchema = z
   .object({
     discord: discordNotifySchema.optional(),
     telegram: telegramNotifySchema.optional(),
+    teams: teamsNotifySchema.optional(),
   })
-  .refine((value) => Boolean(value.discord || value.telegram), {
-    message: "At least one notifier must be configured (discord and/or telegram).",
+  .refine((value) => Boolean(value.discord || value.telegram || value.teams), {
+    message: "At least one notifier must be configured (discord, telegram, and/or teams).",
   });
 
 const validationSchema = z.object({

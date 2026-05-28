@@ -1,11 +1,13 @@
 import type { WorkflowConfig } from "../config/schema.js";
 import { discordNotificationChannel } from "./channels/discord.js";
+import { teamsNotificationChannel } from "./channels/teams.js";
 import { telegramNotificationChannel } from "./channels/telegram.js";
 import type { NotificationMessage } from "./notification-message.js";
 import type { NotificationChannelDefinition, Notifier } from "./types.js";
 
 const NOTIFICATION_CHANNELS: NotificationChannelDefinition<unknown>[] = [
   discordNotificationChannel,
+  teamsNotificationChannel,
   telegramNotificationChannel,
 ];
 

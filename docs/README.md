@@ -11,7 +11,8 @@ This directory is the **source of truth for AI agents** implementing or extendin
 | How do I add a command or change the run pipeline? | [specs/run-pipeline.md](./specs/run-pipeline.md) |
 | How do I add an issue provider? | [specs/issue-providers.md](./specs/issue-providers.md) + [guides/extending-providers.md](./guides/extending-providers.md) |
 | How do I add an AI agent type? | [specs/agents-and-review.md](./specs/agents-and-review.md) + [guides/extending-agents.md](./guides/extending-agents.md) |
-| How do I add a repo provider or notification channel? | [specs/repo-providers.md](./specs/repo-providers.md), [specs/notifications.md](./specs/notifications.md) |
+| How do I add a repo provider? | [specs/repo-providers.md](./specs/repo-providers.md) + [guides/extending-providers.md](./guides/extending-providers.md) |
+| How do I add a notification channel? | [specs/notifications.md](./specs/notifications.md) + [guides/extending-notification-channels.md](./guides/extending-notification-channels.md) |
 | What is configurable and validated? | [specs/config-schema.md](./specs/config-schema.md) |
 | What are the non-negotiable product rules? | [decisions/](./decisions/) |
 | What is planned but not built? | [tasks/roadmap.md](./tasks/roadmap.md) |

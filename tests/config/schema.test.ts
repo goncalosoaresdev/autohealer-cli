@@ -170,6 +170,20 @@ describe("autohealerConfigSchema", () => {
     expect(result.workflows.backend.notify.telegram?.chat_id).toBe("-1001234567890");
   });
 
+  it("accepts teams-only notification config", () => {
+    const config: Record<string, unknown> = structuredClone(baseConfig);
+    const backend = (config.workflows as Record<string, Record<string, unknown>>).backend;
+    backend.notify = {
+      teams: {
+        webhook_url: "https://teams.example/webhook",
+      },
+    };
+
+    const result = autohealerConfigSchema.parse(config);
+
+    expect(result.workflows.backend.notify.teams?.webhook_url).toBe("https://teams.example/webhook");
+  });
+
   it("rejects workflows without any notifier", () => {
     const config: Record<string, unknown> = structuredClone(baseConfig);
     const backend = (config.workflows as Record<string, Record<string, unknown>>).backend;
