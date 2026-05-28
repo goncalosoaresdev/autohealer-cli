@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.release/
 .release-staging/
 # Not gitignored: release-artifacts/ (upload-artifact v4 skips gitignored paths)
 .env
