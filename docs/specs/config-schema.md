@@ -53,8 +53,9 @@ workflows:
     repo: { provider: github|bitbucket, name: owner/repo, branch?: main }
     agents: [builder, reviewer]
     notify:
-      discord: { webhook_url: ... }   # at least one of discord/telegram
+      discord: { webhook_url: ... }   # at least one of discord/telegram/teams
       telegram: { bot_token, chat_id }
+      teams: { webhook_url: ... }
     validation:
       commands: [npm test]            # optional, default []
     max_review_cycles: 3              # optional override

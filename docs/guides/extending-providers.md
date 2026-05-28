@@ -101,25 +101,7 @@ src/repositories/<name>/
 
 ## New notification channel
 
-### 1. Schema
-
-Extend `notifySchema` in `schema.ts` (keep refine: at least one channel).
-
-### 2. Channel module
-
-```typescript
-// src/notifications/channels/slack.ts
-export const slackNotificationChannel: NotificationChannelDefinition<SlackConfig> = {
-  id: "slack",
-  readConfig(notify) { ... },
-  create(config) { return { send: async (msg) => { ... } }; },
-  collectRunSecrets(config) { ... },
-};
-```
-
-### 3. Register in `src/notifications/registry.ts`
-
-### 4. Init template env vars in `src/init/global-env.ts`
+See [extending-notification-channels.md](./extending-notification-channels.md) for the full playbook (schema, registry, transport, tests, new events).
 
 ---
 

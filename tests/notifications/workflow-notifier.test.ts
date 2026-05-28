@@ -18,4 +18,12 @@ describe("createWorkflowNotifiers", () => {
 
     expect(notifiers).toHaveLength(1);
   });
+
+  it("creates Teams when configured", () => {
+    const notifiers = createWorkflowNotifiers({
+      teams: { webhook_url: "https://teams.example/webhook" },
+    });
+
+    expect(notifiers).toHaveLength(1);
+  });
 });

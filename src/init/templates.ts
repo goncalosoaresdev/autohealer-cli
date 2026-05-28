@@ -73,6 +73,7 @@ DISCORD_BOT_TOKEN=
 DISCORD_WEBHOOK_URL=
 TELEGRAM_BOT_TOKEN=
 TELEGRAM_CHAT_ID=
+TEAMS_WEBHOOK_URL=
 `;
 
 export const projectEnvExampleTemplate = `# Optional Autohealer overrides for this repository.
@@ -82,6 +83,7 @@ export const projectEnvExampleTemplate = `# Optional Autohealer overrides for th
 # GITHUB_TOKEN=
 # SENTRY_TOKEN=
 # DISCORD_WEBHOOK_URL=
+# TEAMS_WEBHOOK_URL=
 `;
 
 export const envExampleTemplate = globalEnvTemplate;
