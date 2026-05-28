@@ -1,0 +1,25 @@
+#!/usr/bin/env sh
+# Installed as <install-root>/bin/autohealer — runs the bundled CLI with system Node.js.
+set -e
+
+INSTALL_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+CLI_ENTRY="$INSTALL_ROOT/dist/cli.js"
+
+if [ ! -f "$CLI_ENTRY" ]; then
+  echo "autohealer: missing $CLI_ENTRY" >&2
+  exit 1
+fi
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "autohealer requires Node.js 20 or newer on your PATH." >&2
+  echo "Install Node from https://nodejs.org/ then run autohealer again." >&2
+  exit 1
+fi
+
+NODE_MAJOR=$(node -p "process.versions.node.split('.')[0]" 2>/dev/null || echo "0")
+if [ "$NODE_MAJOR" -lt 20 ] 2>/dev/null; then
+  echo "autohealer requires Node.js 20 or newer (found $(node -v 2>/dev/null || echo unknown))." >&2
+  exit 1
+fi
+
+exec node "$CLI_ENTRY" "$@"

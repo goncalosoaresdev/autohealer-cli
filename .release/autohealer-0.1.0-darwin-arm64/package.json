@@ -1,0 +1,47 @@
+{
+  "name": "autohealer",
+  "version": "0.1.0",
+  "description": "Lightweight CLI that turns production issues into pull requests using local agent CLIs.",
+  "type": "module",
+  "bin": {
+    "autohealer": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/cli.ts --format esm --dts --clean",
+    "dev": "tsx src/cli.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "release:package": "bash scripts/package-release.sh"
+  },
+  "keywords": [
+    "cli",
+    "sentry",
+    "github",
+    "ai",
+    "automation"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@octokit/rest": "^22.0.1",
+    "better-sqlite3": "^12.10.0",
+    "commander": "^14.0.3",
+    "dotenv": "^17.4.2",
+    "yaml": "^2.9.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^25.9.1",
+    "tsup": "^8.5.1",
+    "tsx": "^4.22.3",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.7"
+  }
+}

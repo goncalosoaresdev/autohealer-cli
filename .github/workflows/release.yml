@@ -1,0 +1,160 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.platform }}-${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    environment: production
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            platform: darwin
+            arch: arm64
+          - runner: macos-15-intel
+            platform: darwin
+            arch: x64
+          - runner: ubuntu-24.04
+            platform: linux
+            arch: x64
+          - runner: ubuntu-24.04-arm
+            platform: linux
+            arch: arm64
+          - runner: windows-latest
+            platform: win32
+            arch: x64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Verify release version
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          bash scripts/verify-release-version.sh "$VERSION"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Clean release artifacts
+        shell: bash
+        run: rm -rf release-artifacts .release-staging
+
+      - name: Package release
+        shell: bash
+        env:
+          AUTOHEALER_RELEASE_PRIVATE_KEY_PEM: ${{ secrets.AUTOHEALER_RELEASE_PRIVATE_KEY_PEM }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [ -z "${AUTOHEALER_RELEASE_PRIVATE_KEY_PEM}" ]; then
+            echo "AUTOHEALER_RELEASE_PRIVATE_KEY_PEM is not configured in the production environment or repository secrets." >&2
+            exit 1
+          fi
+          bash scripts/package-release.sh "$VERSION" "${{ matrix.platform }}" "${{ matrix.arch }}"
+          ls -la release-artifacts/
+
+      - name: Verify release artifact
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          bash scripts/verify-release-artifact.sh "$VERSION" "${{ matrix.platform }}" "${{ matrix.arch }}"
+
+      - name: Smoke install release artifact
+        if: matrix.platform != 'win32'
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          bash scripts/smoke-install-release.sh "$VERSION" "${{ matrix.platform }}" "${{ matrix.arch }}"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: autohealer-${{ matrix.platform }}-${{ matrix.arch }}
+          path: release-artifacts/
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: List release files
+        run: find artifacts -type f | sort
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          generate_release_notes: true
+
+  publish-r2:
+    name: Publish to Cloudflare R2
+    needs: publish
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Install S3-compatible CLI for R2
+        run: |
+          if ! command -v aws >/dev/null 2>&1; then
+            pip install awscli --quiet
+          fi
+          aws --version
+
+      - name: Upload to R2
+        env:
+          RELEASE_VERSION: ${{ github.ref_name }}
+          ARTIFACTS_DIR: artifacts
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_PUBLIC_BASE_URL: ${{ vars.R2_PUBLIC_BASE_URL }}
+        run: |
+          if [ -z "${R2_ACCOUNT_ID}" ] || [ -z "${R2_BUCKET}" ]; then
+            echo "R2 secrets not configured; skipping R2 upload."
+            exit 0
+          fi
+          bash scripts/upload-r2.sh

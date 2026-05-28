@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.release-staging/
+# Not gitignored: release-artifacts/ (upload-artifact v4 skips gitignored paths)
+.env
+autohealer.yml
+.autohealer/
+coverage/

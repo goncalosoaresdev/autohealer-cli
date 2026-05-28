@@ -1,0 +1,148 @@
+version: 1
+
+defaults:
+  github_token: ${GITHUB_TOKEN}
+  bitbucket_token: ${BITBUCKET_TOKEN}
+  bitbucket_username: ${BITBUCKET_USERNAME}
+  jira_email: ${JIRA_EMAIL}
+  jira_token: ${JIRA_TOKEN}
+  sentry_token: ${SENTRY_TOKEN}
+  max_review_cycles: 3
+  agent_timeout_seconds: 1800
+  validation_timeout_seconds: 600
+
+agents:
+  builder:
+    # Agent providers: codex, claude, cursor (`agent`), opencode, gemini (user-installed CLIs)
+    # Claude uses headless `claude --bare -p` (Agent SDK credit on subscription plans — see README)
+    type: codex
+    fallback: claude
+    goal: fix_issue
+    instances: 2
+
+  reviewer:
+    type: codex
+    fallback: claude
+    goal: review_patch
+    instances: 1
+
+workflows:
+  backend:
+    issue:
+      provider: sentry
+      org: my-org
+      project: backend-api
+      # Optional: defaults for `autohealer watch backend` (CLI flags override these)
+      # watch:
+      #   interval_seconds: 300
+      #   query: is:unresolved lastSeen:-1h
+      #   limit: 10
+      #   in_progress_stale_minutes: 720
+
+    repo:
+      provider: github
+      name: my-org/backend-api
+      branch: main
+
+    agents:
+      - builder
+      - reviewer
+
+    validation:
+      commands:
+        - npm test
+
+    cleanup_after_success: true
+
+    # Performance / cost (optional; see README "Performance and cost")
+    # builder_strategy: race          # race (default) | sequential
+    # max_concurrent_agents: 2      # cap parallel agent CLIs (race mode)
+
+    notify:
+      discord:
+        webhook_url: ${DISCORD_WEBHOOK_URL}
+      # telegram:
+      #   bot_token: ${TELEGRAM_BOT_TOKEN}
+      #   chat_id: ${TELEGRAM_CHAT_ID}
+
+  # Discord forum support (requires a bot with MESSAGE_CONTENT intent):
+  # support:
+  #   issue:
+  #     provider: discord
+  #     guild_id: ${DISCORD_GUILD_ID}
+  #     forum_channel_id: ${DISCORD_FORUM_CHANNEL_ID}
+  #     token: ${DISCORD_BOT_TOKEN}
+  #     run_tag: autohealer
+  #     thread_replies: true   # bot posts run updates in the support thread
+  #     watch:
+  #       interval_seconds: 300
+  #       limit: 10
+  #   repo:
+  #     provider: github
+  #     name: my-org/backend-api
+  #   agents: [builder, reviewer]
+  #   validation:
+  #     commands:
+  #       - composer install --no-interaction --prefer-dist
+  #       - vendor/bin/phpunit
+  #   notify:
+  #     discord:
+  #       webhook_url: ${DISCORD_WEBHOOK_URL}
+
+  # GitHub Issues example (same GITHUB_TOKEN as repo; label issues with autohealer):
+  # github-bugs:
+  #   issue:
+  #     provider: github
+  #     name: my-org/backend-api
+  #     run_label: autohealer
+  #     issue_comments: true
+  #     watch:
+  #       interval_seconds: 300
+  #       limit: 10
+  #       query: assignee:@me
+  #   repo:
+  #     provider: github
+  #     name: my-org/backend-api
+  #   agents: [builder, reviewer]
+  #   notify:
+  #     discord:
+  #       webhook_url: ${DISCORD_WEBHOOK_URL}
+
+  # Jira Cloud example (issues need the autohealer label unless you pass --force):
+  # bugs:
+  #   issue:
+  #     provider: jira
+  #     site: mycompany
+  #     project: BACKEND
+  #     email: ${JIRA_EMAIL}
+  #     token: ${JIRA_TOKEN}
+  #     run_label: autohealer
+  #     issue_comments: true
+  #     watch:
+  #       interval_seconds: 300
+  #       limit: 10
+  #       query: 'project = BACKEND AND labels = autohealer AND statusCategory != Done ORDER BY updated DESC'
+  #   repo:
+  #     provider: github
+  #     name: my-org/backend-api
+  #   agents: [builder, reviewer]
+  #   notify:
+  #     discord:
+  #       webhook_url: ${DISCORD_WEBHOOK_URL}
+
+  # Bitbucket Cloud example:
+  # backend-bitbucket:
+  #   issue:
+  #     provider: sentry
+  #     org: my-org
+  #     project: backend-api
+  #   repo:
+  #     provider: bitbucket
+  #     name: acme-corp/backend-api
+  #     branch: main
+  #     token: ${BITBUCKET_TOKEN}
+  #     username: ${BITBUCKET_USERNAME}   # omit for repository access tokens
+  #   agents: [builder, reviewer]
+  #   notify:
+  #     discord:
+  #       webhook_url: ${DISCORD_WEBHOOK_URL}
