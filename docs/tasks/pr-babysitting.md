@@ -5,7 +5,7 @@
 
 ## Goal
 
-Extend the `autohealer watch` command to support polling for active Pull Requests that have unresolved review comments or failed checks (CI/CD), and automatically trigger the PR follow-up/babysitting workflow (`executePullRequestFollowUp`) on them. 
+Extend the `autohealer watch` command to support polling for active Pull Requests that have unresolved review comments or failed checks (CI/CD), and automatically trigger the PR follow-up/babysitting workflow (`executePullRequestFollowUp`) on them.
 
 This enables the operator to run a single `watch` process that monitors both incoming issues (to create new PRs) and existing PRs (to revise and push follow-up commits).
 
