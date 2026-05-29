@@ -7,11 +7,9 @@ Items here are **not fully implemented** or **explicitly deferred**. Do not assu
 | Item | Status | Notes |
 |------|--------|-------|
 | Configurable PR label names | Deferred | GitHub hardcodes `autohealer`, `ai-fix` in `github-labels.ts`; not in YAML schema |
-| Open-source readiness | Planned | License, secret audit, public docs, release model, and community files — [open-source-readiness.md](./open-source-readiness.md) |
-| Pull request follow-up via `run --pr` | Planned | Manually revise Autohealer PRs from review feedback or failed CI/CD; watch behavior undecided — [pr-babysitting.md](./pr-babysitting.md) |
+| Pull request follow-up via `run --pr` and `watch` | Planned | Manually revise Autohealer PRs from review feedback or failed CI/CD; watch behavior undecided — [pr-babysitting.md](./pr-babysitting.md) |
 | Bitbucket PR labels | Deferred | No label API integration for Bitbucket |
 | Sentry release → checkout branch | Deferred | Enrich context only in v1; no silent branch switch |
-| Public docs sync automation | Process | Manual sync to `../ui/app/docs/` when user-facing changes ship |
 
 ## Medium priority
 
